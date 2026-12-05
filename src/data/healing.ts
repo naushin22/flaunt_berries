@@ -1,4 +1,4 @@
-// Mock data for Aatmic Healing
+// Aatmic Healing offerings; prices are configured in the admin catalog.
 export type HealingService = {
   id: string;
   name: string;
@@ -9,6 +9,15 @@ export type HealingService = {
   price: number;
   image: string;
   benefits: string[];
+  offerings?: HealingOffering[];
+};
+
+export type HealingOffering = {
+  id: string;
+  name: string;
+  description: string;
+  duration: string;
+  price: number;
 };
 
 const img = (id: string, w = 800, h = 600) =>
@@ -17,149 +26,220 @@ const img = (id: string, w = 800, h = 600) =>
 export const healingServices: HealingService[] = [
   {
     id: 'tarot',
-    name: 'Tarot Reading',
+    name: 'Tarot Card Reading',
     tagline: 'Clarity from the cards',
-    description:
-      'A guided tarot session to illuminate your path, uncover blocks and receive intuitive guidance on love, career and purpose.',
+    description: 'A guided reading to explore your questions, gain perspective and reconnect with your own intuition.',
     icon: 'Sparkles',
     duration: '45 min',
-    price: 2499,
+    price: 0,
     image: img('3052568'),
-    benefits: ['Clarity on decisions', 'Emotional release', 'Intuitive insight'],
+    benefits: ['Clarity on decisions', 'A fresh perspective', 'Intuitive insight'],
   },
   {
-    id: 'energy-healing',
-    name: 'Energy Healing',
-    tagline: 'Reset your frequency',
-    description:
-      'A hands-on energy healing session that clears stagnant energy, restores flow and rebalances your subtle body.',
-    icon: 'Zap',
-    duration: '60 min',
-    price: 3299,
-    image: img('3052478'),
-    benefits: ['Deep relaxation', 'Chakra clearing', 'Renewed vitality'],
-  },
-  {
-    id: 'prana-healing',
-    name: 'Prana Healing',
-    tagline: 'Vital life force',
-    description:
-      'Pranic healing uses life-force energy to cleanse and energise the body, accelerating natural healing without touch.',
-    icon: 'Wind',
-    duration: '60 min',
-    price: 2999,
-    image: img('3568354'),
-    benefits: ['Faster recovery', 'Pain relief', 'Immune boost'],
-  },
-  {
-    id: 'meditation',
-    name: 'Guided Meditation',
-    tagline: 'Stillness, found',
-    description:
-      'A personalised guided meditation journey to quiet the mind, regulate the nervous system and reconnect with self.',
-    icon: 'Brain',
-    duration: '45 min',
-    price: 1999,
-    image: img('3822622'),
-    benefits: ['Reduced anxiety', 'Better sleep', 'Inner calm'],
-  },
-  {
-    id: 'aura-cleansing',
-    name: 'Aura Cleansing',
-    tagline: 'Clear your field',
-    description:
-      'A gentle cleansing of the auric field to release absorbed energies, protect your space and restore luminosity.',
-    icon: 'Sun',
-    duration: '50 min',
-    price: 2799,
-    image: img('3052362'),
-    benefits: ['Lighter energy', 'Emotional clarity', 'Protection'],
-  },
-  {
-    id: 'distance-healing',
-    name: 'Distance Healing',
-    tagline: 'Healing across space',
-    description:
-      'Energy knows no distance. Receive a full healing session remotely, with a follow-up voice note summary.',
-    icon: 'Radio',
-    duration: '45 min',
-    price: 2299,
-    image: img('3568354'),
-    benefits: ['Heal from home', 'Flexible timing', 'Same efficacy'],
-  },
-  {
-    id: 'chakra-balancing',
-    name: 'Chakra Balancing',
-    tagline: 'Align your centres',
-    description:
-      'A complete seven-chakra alignment session using sound, breath and energy to harmonise your entire being.',
-    icon: 'Circle',
-    duration: '70 min',
-    price: 3499,
-    image: img('3052478'),
-    benefits: ['Full alignment', 'Emotional balance', 'Spiritual growth'],
-  },
-  {
-    id: 'holistic-wellness',
-    name: 'Holistic Wellness',
-    tagline: 'The complete reset',
-    description:
-      'A signature 90-minute journey combining energy healing, chakra balancing and guided meditation for total renewal.',
-    icon: 'Flower2',
-    duration: '90 min',
-    price: 4999,
-    image: img('3822622'),
-    benefits: ['Complete reset', 'Deep transformation', 'Lasting peace'],
-  },
-  {
-    id: 'crystal-therapy',
-    name: 'Crystal Therapy',
-    tagline: 'Harness earth\'s gems',
-    description:
-      'Utilise the natural vibrations of crystals to amplify healing energy, restore balance and manifest intentions.',
-    icon: 'Gem',
-    duration: '50 min',
-    price: 2699,
-    image: img('3052568'),
-    benefits: ['Energy amplification', 'Intention setting', 'Natural healing'],
-  },
-  {
-    id: 'garba-sanskar',
-    name: 'Garba Sanskar',
-    tagline: 'Prenatal spiritual blessing',
-    description:
-      'A sacred prenatal session combining chanting, mudras and meditation to bless the mother and unborn child with positive energy.',
+    id: 'reiki-healing',
+    name: 'Reiki Healing',
+    tagline: 'Restore energetic flow',
+    description: 'A gentle energy-healing session to support relaxation, balance and a sense of inner calm.',
     icon: 'Heart',
     duration: '60 min',
-    price: 3899,
-    image: img('3568354'),
-    benefits: ['Fetal bonding', 'Maternal wellness', 'Spiritual protection'],
-  },
-  {
-    id: 'angel-card-reading',
-    name: 'Angel Card Reading',
-    tagline: 'Divine guidance awaits',
-    description:
-      'Connect with angelic wisdom through oracle cards. Receive divine messages and heavenly guidance for your journey.',
-    icon: 'Wand2',
-    duration: '45 min',
-    price: 2399,
+    price: 0,
     image: img('3052478'),
-    benefits: ['Divine guidance', 'Hope and clarity', 'Spiritual connection'],
+    benefits: ['Deep relaxation', 'A sense of balance', 'Personalised intention'],
   },
   {
-    id: 'pebbles-therapy',
-    name: 'Pebbles Therapy',
-    tagline: 'Ancient stone wisdom',
-    description:
-      'Harness the grounding energy of ancient pebbles and stones placed on energy points to release tension and restore equilibrium.',
-    icon: 'Layers',
-    duration: '55 min',
-    price: 2599,
+    id: 'pranic-healing',
+    name: 'Pranic Healing',
+    tagline: 'Work with life-force energy',
+    description: 'A non-touch energy practice focused on cleansing and energising the subtle body.',
+    icon: 'Wind',
+    duration: '60 min',
+    price: 0,
+    image: img('3568354'),
+    benefits: ['Relaxation', 'Energetic balance', 'Intentional self-care'],
+  },
+  {
+    id: 'chakra-balancing-healing',
+    name: 'Chakra Balancing',
+    tagline: 'Align your energy centres',
+    description: 'A personalised session to bring awareness and balance to your seven energy centres.',
+    icon: 'Circle',
+    duration: '70 min',
+    price: 0,
+    image: img('3052478'),
+    benefits: ['Mind-body awareness', 'Emotional balance', 'Grounded intention'],
+  },
+  {
+    id: 'aura-cleansing-energy-protection',
+    name: 'Aura Cleansing & Energy Protection',
+    tagline: 'Clear and protect your field',
+    description: 'A supportive practice to release stagnant energy and set an intention for energetic boundaries.',
+    icon: 'Sun',
+    duration: '50 min',
+    price: 0,
     image: img('3052362'),
-    benefits: ['Grounding energy', 'Deep relaxation', 'Physical release'],
+    benefits: ['A lighter feeling', 'Clearer boundaries', 'Emotional clarity'],
+  },
+  {
+    id: 'distance-energy-healing',
+    name: 'Distance Energy Healing',
+    tagline: 'Healing across space',
+    description: 'Receive a personalised energy-healing session remotely, wherever you feel most comfortable.',
+    icon: 'Radio',
+    duration: '45 min',
+    price: 0,
+    image: img('3568354'),
+    benefits: ['Join from home', 'Flexible setting', 'Personalised intention'],
+  },
+  {
+    id: 'crystal-healing',
+    name: 'Crystal Healing',
+    tagline: 'Connect with crystal energy',
+    description: 'A reflective session using crystals as supportive tools for grounding, focus and intention-setting.',
+    icon: 'Gem',
+    duration: '50 min',
+    price: 0,
+    image: img('3052568'),
+    benefits: ['Grounding', 'Intention-setting', 'Mindful relaxation'],
+  },
+  {
+    id: 'sound-healing',
+    name: 'Sound Healing',
+    tagline: 'Settle into stillness',
+    description: 'A calming sound-based session to support relaxation and mindful awareness.',
+    icon: 'Waves',
+    duration: '45 min',
+    price: 0,
+    image: img('3822622'),
+    benefits: ['Relaxation', 'Mindful presence', 'A restorative pause'],
+  },
+  {
+    id: 'meditation-energy-alignment',
+    name: 'Meditation & Energy Alignment',
+    tagline: 'Stillness, found',
+    description: 'A guided meditation and energy-alignment session tailored to your intention and experience.',
+    icon: 'Brain',
+    duration: '45 min',
+    price: 0,
+    image: img('3822622'),
+    benefits: ['Mindful breathing', 'Inner calm', 'Personalised guidance'],
+  },
+  {
+    id: 'emotional-wellness',
+    name: 'Emotional Wellness & Inner Healing',
+    tagline: 'Make space for yourself',
+    description: 'A compassionate, reflective session to support emotional awareness and personal grounding.',
+    icon: 'Flower2',
+    duration: '60 min',
+    price: 0,
+    image: img('3822622'),
+    benefits: ['Self-reflection', 'Emotional awareness', 'A supportive space'],
+  },
+  {
+    id: 'feminine-energy-healing',
+    name: 'Feminine Energy Healing',
+    tagline: 'Reconnect with your inner wisdom',
+    description: 'A gentle, intention-led session focused on self-connection, balance and feminine wellbeing.',
+    icon: 'Sparkles',
+    duration: '60 min',
+    price: 0,
+    image: img('3568354'),
+    benefits: ['Self-connection', 'Grounding', 'Personal intention'],
   },
 ];
+
+export const tarotReadingTopics = [
+  'Love & Relationships',
+  'Career & Professional Life',
+  'Money & Abundance',
+  'Spiritual Growth',
+  'Self-Discovery & Personal Growth',
+  'Future Possibilities',
+  'Yes / No',
+  'Soulmate & Twin Flame',
+  'Feminine Energy',
+  'Angel & Oracle Cards',
+];
+
+export const healingSessionFormats = ['In person', 'Online video', 'Distance session'];
+export const tarotSessionFormats = ['Video call', 'Audio call', 'Chat'];
+
+export const legacyHealingServiceIds = [
+  'energy-healing',
+  'prana-healing',
+  'meditation',
+  'aura-cleansing',
+  'chakra-balancing',
+  'distance-healing',
+  'crystal-therapy',
+  'holistic-wellness',
+  'garba-sanskar',
+  'angel-card-reading',
+  'pebbles-therapy',
+];
+
+export function getHealingOfferings(serviceOrId: HealingService | string): HealingOffering[] {
+  const service = typeof serviceOrId === 'string'
+    ? healingServices.find((item) => item.id === serviceOrId)
+    : serviceOrId;
+  if (!service) return [];
+  if (service.offerings?.length) return service.offerings;
+
+  if (service.id === 'tarot') {
+    return [
+      {
+        id: 'one-question',
+        name: 'One-Question Reading',
+        description: 'A focused reading for one clear question.',
+        duration: '20 min',
+        price: 0,
+      },
+      {
+        id: 'three-questions',
+        name: 'Three-Question Reading',
+        description: 'Explore up to three connected questions in one session.',
+        duration: '40 min',
+        price: 0,
+      },
+      {
+        id: 'complete-reading',
+        name: 'Complete Tarot Reading',
+        description: 'A wider reading across the areas you want to explore.',
+        duration: '60 min',
+        price: 0,
+      },
+    ];
+  }
+
+  const baseDuration = Number.parseInt(service.duration, 10);
+  const shortDuration = Math.max(20, Math.round(baseDuration / 10) * 5);
+  const extendedDuration = Math.ceil((baseDuration * 1.5) / 15) * 15;
+  const shortPrice = service.price > 0 ? Math.max(499, Math.round((service.price * 0.65) / 100) * 100) : 0;
+  const extendedPrice = service.price > 0 ? Math.round((service.price * 1.4) / 100) * 100 : 0;
+
+  return [
+    {
+      id: 'intro',
+      name: `${service.name} · Intro`,
+      description: 'A shorter, focused introduction to this service.',
+      duration: `${shortDuration} min`,
+      price: shortPrice,
+    },
+    {
+      id: 'standard',
+      name: `${service.name} · Standard`,
+      description: service.tagline,
+      duration: service.duration,
+      price: service.price,
+    },
+    {
+      id: 'extended',
+      name: `${service.name} · Extended`,
+      description: 'Extra time for a longer, more in-depth session.',
+      duration: `${extendedDuration} min`,
+      price: extendedPrice,
+    },
+  ];
+}
 
 export const healingTestimonials = [
   { name: 'Priya M.', text: 'I walked in anxious and walked out weightless. The energy healing was profound.', service: 'Energy Healing' },

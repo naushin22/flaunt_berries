@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import toast from 'react-hot-toast';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
+import { contactEmail, whatsAppNumber } from '@/lib/bookingLinks';
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
@@ -59,9 +60,9 @@ export default function Contact() {
           <Reveal delay={0.15}>
             <div className="flex h-full flex-col gap-5">
               {[
-                { icon: Mail, label: 'Email', value: 'hello@flauntberries.com', href: 'mailto:hello@flauntberries.com' },
-                { icon: Phone, label: 'Phone', value: '+91 00000 00000', href: 'tel:+910000000000' },
-                { icon: MessageCircle, label: 'WhatsApp', value: 'Chat with us', href: 'https://wa.me/910000000000' },
+                { icon: Mail, label: 'Email', value: contactEmail, href: `mailto:${contactEmail}` },
+                { icon: Phone, label: 'Phone', value: '+91 88008 79577', href: `tel:+${whatsAppNumber}` },
+                { icon: MessageCircle, label: 'WhatsApp', value: 'Chat with us', href: `https://wa.me/${whatsAppNumber}` },
                 { icon: MapPin, label: 'Studio', value: 'New Delhi, India · Worldwide', href: '#' },
               ].map((c) => (
                 <a key={c.label} href={c.href} className="group flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm transition-all hover:shadow-md">

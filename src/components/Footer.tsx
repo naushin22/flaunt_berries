@@ -3,6 +3,7 @@ import { Instagram, Mail, MessageCircle, MapPin, ArrowRight } from 'lucide-react
 import Logo from './Logo';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { contactEmail, whatsAppNumber } from '@/lib/bookingLinks';
 
 const columns = [
   {
@@ -87,8 +88,8 @@ export default function Footer() {
             <div className="mt-6 flex gap-4">
               {[
                 { icon: Instagram, href: 'https://instagram.com', label: 'Instagram' },
-                { icon: MessageCircle, href: 'https://wa.me/910000000000', label: 'WhatsApp' },
-                { icon: Mail, href: 'mailto:hello@flauntberries.com', label: 'Email' },
+                { icon: MessageCircle, href: `https://wa.me/${whatsAppNumber}`, label: 'WhatsApp' },
+                { icon: Mail, href: `mailto:${contactEmail}`, label: 'Email' },
               ].map((s) => (
                 <a
                   key={s.label}

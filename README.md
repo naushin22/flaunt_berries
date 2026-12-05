@@ -60,6 +60,33 @@ npm run preview
 npm run lint
 npm run typecheck
 ```
+
+## Account Authentication
+
+The account system uses Supabase Auth for email/password and Google sign-in.
+
+1. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project. These are the browser-safe project URL and anon/publishable key; never put a service-role key or OAuth client secret in a `VITE_` variable.
+2. In Supabase Auth settings, enable email/password sign-in and turn off **Confirm email** to avoid confirmation emails.
+3. Enable the Google provider in Supabase Auth and add your Google OAuth client ID and secret there. In Google Cloud, set the authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Add `http://localhost:5173/auth/callback` and your deployed `/auth/callback` URL to the Supabase project's allowed redirect URLs.
+5. Start the app with `npm run dev`.
+
+New email/password accounts are signed in immediately when email confirmation is disabled. Google users return to the same profile area after OAuth sign-in.
+
+The profile menu includes orders, bookings, wallet, and help center sections. Order, booking, and wallet history are currently empty states because checkout and booking records are not yet persisted to user accounts.
+
+### Account sign-in email notifications
+
+Successful sign-ins send an alert to `flauntberriesbykajal@gmail.com` and a personalized welcome email to the signed-in user's email address through the `auth-login-notification` Supabase Edge Function. Each authenticated session is notified only once. The admin alert includes available account name, email, phone, sign-in provider, and UTC time; neither message includes passwords or access tokens.
+
+To enable notifications:
+
+1. Apply `supabase/migrations/20261130010000_create_auth_login_notification_sessions.sql` to the Supabase project.
+2. Set the Supabase Edge Function secrets `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The sender address must belong to a domain verified with Resend. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions automatically.
+3. Deploy `supabase/functions/auth-login-notification` to the same Supabase project.
+
+The browser only invokes the function after Supabase reports a successful sign-in; email credentials and the recipient address remain on the server.
+
 ## Deployment
 ```bash
 git add .

@@ -2,21 +2,35 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Heart, Eye, ShoppingBag, SlidersHorizontal, X, Star } from 'lucide-react';
-import { fashionProducts, fashionCategories, fashionFilters, type Product } from '@/data/fashion';
+import { fashionCategories, fashionFilters, getFashionColorName, type Product } from '@/data/fashion';
 import { Stagger, StaggerItem } from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
+import { useFashionStore } from '@/contexts/FashionStoreContext';
+import { useCatalog } from '@/contexts/CatalogContext';
+import { useAuth } from '@/contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 export default function FashionListing() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { wishlistIds, toggleWishlist, addToCart } = useFashionStore();
+  const { fashionProducts } = useCatalog();
   const [activeCat, setActiveCat] = useState('New Arrivals');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<number | null>(null);
   const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
-  const [wishlist, setWishlist] = useState<Set<string>>(new Set());
   const [quickView, setQuickView] = useState<Product | null>(null);
+  const [quickViewSize, setQuickViewSize] = useState('');
+  const [quickViewColor, setQuickViewColor] = useState('');
+  const categories = Array.from(new Set([...fashionCategories, ...fashionProducts.map((product) => product.category)]));
+  const sizes = Array.from(new Set([...fashionFilters.sizes, ...fashionProducts.flatMap((product) => product.sizes)]));
+  const collections = Array.from(new Set([...fashionFilters.collections, ...fashionProducts.map((product) => product.collection)]));
+  const colorOptions = Array.from(new Set(fashionProducts.flatMap((product) => product.colors))).map((hex) => {
+    const product = fashionProducts.find((item) => item.colors.includes(hex));
+    return { hex, name: getFashionColorName(hex, product) };
+  });
 
   const filtered = useMemo(() => {
     return fashionProducts.filter((p) => {
@@ -30,20 +44,21 @@ export default function FashionListing() {
       if (selectedCollection && p.collection !== selectedCollection) return false;
       return true;
     });
-  }, [activeCat, selectedColors, selectedSizes, priceRange, selectedCollection]);
+  }, [activeCat, fashionProducts, selectedColors, selectedSizes, priceRange, selectedCollection]);
 
   const toggleWish = (id: string) => {
-    setWishlist((w) => {
-      const n = new Set(w);
-      if (n.has(id)) {
-        n.delete(id);
-        toast('Removed from wishlist', { icon: '🤍' });
-      } else {
-        n.add(id);
-        toast.success('Added to wishlist');
-      }
-      return n;
-    });
+    if (!isAuthenticated) {
+      toast.error('Sign in to add items to your wishlist');
+      navigate(`/login?returnTo=${encodeURIComponent('/fashion')}`);
+      return;
+    }
+    toggleWishlist(id);
+  };
+
+  const openQuickView = (product: Product) => {
+    setQuickView(product);
+    setQuickViewSize(product.sizes[0] ?? '');
+    setQuickViewColor(product.colors[0] ?? '');
   };
 
   const clearFilters = () => {
@@ -59,12 +74,14 @@ export default function FashionListing() {
       <section className="relative overflow-hidden bg-cream-200 py-16 md:py-20">
         <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-rose-300/30 blur-3xl" />
         <div className="container-lux grid items-center gap-8 px-6 md:px-12 lg:grid-cols-2">
-          <SectionHeading
-            align="left"
-            eyebrow="Flaunt Berries Fashion"
-            title={<>Couture, <span className="text-gold-gradient">crafted for you</span></>}
-            subtitle="Hand-embroidered couture, bridal, ethnic and designer wear. Made to measure, made to last."
-          />
+          <div>
+            <SectionHeading
+              align="left"
+              eyebrow="Flaunt Berries Fashion"
+              title={<>Couture, <span className="text-gold-gradient">crafted for you</span></>}
+              subtitle="Hand-embroidered couture, bridal, ethnic and designer wear. Made to measure, made to last."
+            />
+          </div>
           <div className="relative">
             <div className="pointer-events-none absolute inset-12 rounded-full bg-[#b8934f]/20 blur-3xl" />
             <img
@@ -79,7 +96,7 @@ export default function FashionListing() {
       {/* Category tabs */}
       <section className="sticky top-16 z-30 glass border-y border-rose-500/15">
         <div className="container-lux flex items-center gap-4 overflow-x-auto px-6 py-4 md:px-12">
-          {fashionCategories.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCat(cat)}
@@ -147,17 +164,22 @@ export default function FashionListing() {
                             Couture
                           </span>
                         )}
+                        {p.stock === 0 && (
+                          <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-wide text-white backdrop-blur">
+                            Sold out
+                          </span>
+                        )}
                       </div>
                       {/* Wishlist */}
                       <button
                         onClick={() => toggleWish(p.id)}
                         className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 backdrop-blur-md transition-all hover:scale-110"
-                        aria-label="Wishlist"
+                        aria-label={wishlistIds.includes(p.id) ? `Remove ${p.name} from wishlist` : `Add ${p.name} to wishlist`}
                       >
-                        <Heart className={`h-4 w-4 ${wishlist.has(p.id) ? 'fill-rose-500 text-rose-500' : 'text-ink/60'}`} />
+                        <Heart className={`h-4 w-4 ${wishlistIds.includes(p.id) ? 'fill-rose-500 text-rose-500' : 'text-ink/60'}`} />
                       </button>
-                      {/* Hover actions */}
-                      <div className="absolute inset-x-3 bottom-3 flex translate-y-4 gap-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                      {/* Product actions */}
+                      <div className="absolute inset-x-3 bottom-3 flex items-center gap-2">
                         <button
                           onClick={() => navigate(`/fashion/${p.id}`)}
                           className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-rose-500 py-2.5 text-xs font-medium text-white transition-colors hover:bg-rose-600"
@@ -166,11 +188,12 @@ export default function FashionListing() {
                           View
                         </button>
                         <button
-                          onClick={() => setQuickView(p)}
-                          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 backdrop-blur-md transition-colors hover:bg-white"
-                          aria-label="Quick view"
+                          onClick={() => openQuickView(p)}
+                          className="flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/95 px-3 py-2 text-xs font-medium text-[#100e0b] shadow-sm transition-colors hover:bg-white hover:text-[#100e0b]"
+                          aria-label={`Preview ${p.name}`}
                         >
-                          <Eye className="h-4 w-4 text-ink/70" />
+                          <Eye className="h-3.5 w-3.5 text-rose-600" />
+                          Preview
                         </button>
                       </div>
                     </div>
@@ -223,7 +246,7 @@ export default function FashionListing() {
               <div className="mb-6">
                 <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink/60">Color</h4>
                 <div className="flex flex-wrap gap-2">
-                  {fashionFilters.colors.map((c) => (
+                  {colorOptions.map((c) => (
                     <button
                       key={c.name}
                       onClick={() =>
@@ -244,7 +267,7 @@ export default function FashionListing() {
               <div className="mb-6">
                 <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink/60">Size</h4>
                 <div className="flex flex-wrap gap-2">
-                  {fashionFilters.sizes.map((s) => (
+                  {sizes.map((s) => (
                     <button
                       key={s}
                       onClick={() => setSelectedSizes((p) => p.includes(s) ? p.filter((x) => x !== s) : [...p, s])}
@@ -280,7 +303,7 @@ export default function FashionListing() {
               <div className="mb-8">
                 <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink/60">Collection</h4>
                 <div className="flex flex-wrap gap-2">
-                  {fashionFilters.collections.map((c) => (
+                  {collections.map((c) => (
                     <button
                       key={c}
                       onClick={() => setSelectedCollection(selectedCollection === c ? null : c)}
@@ -305,7 +328,6 @@ export default function FashionListing() {
         )}
       </AnimatePresence>
 
-      {/* Quick view modal */}
       <AnimatePresence>
         {quickView && (
           <motion.div
@@ -320,14 +342,25 @@ export default function FashionListing() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="grid w-full max-w-3xl overflow-hidden rounded-3xl bg-cream-100 md:grid-cols-2"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="quick-view-title"
+              className="relative grid max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto rounded-3xl bg-cream-100 md:grid-cols-2"
             >
+              <button
+                type="button"
+                onClick={() => setQuickView(null)}
+                aria-label="Close preview"
+                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#d7b56f]/60 bg-[#f3ead8] text-[#100e0b] shadow-md transition-colors hover:bg-[#e6d5b6] hover:text-[#100e0b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d7b56f]"
+              >
+                <X className="h-5 w-5" strokeWidth={2.5} />
+              </button>
               <div className="aspect-square overflow-hidden md:aspect-auto">
                 <img src={quickView.image} alt={quickView.name} className="h-full w-full object-cover" />
               </div>
               <div className="p-6 md:p-8">
                 <p className="text-[0.65rem] uppercase tracking-[0.2em] text-rose-600">{quickView.collection}</p>
-                <h3 className="mt-1 font-display text-2xl">{quickView.name}</h3>
+                <h3 id="quick-view-title" className="mt-1 font-display text-2xl">{quickView.name}</h3>
                 <div className="mt-2 flex items-center gap-2">
                   <Star className="h-4 w-4 fill-rose-500 text-rose-500" />
                   <span className="text-sm text-ink/60">{quickView.rating} · {quickView.reviews} reviews</span>
@@ -337,6 +370,30 @@ export default function FashionListing() {
                   <span className="font-display text-2xl font-semibold">₹{quickView.price.toLocaleString('en-IN')}</span>
                   <span className="text-sm text-ink/40 line-through">₹{quickView.mrp.toLocaleString('en-IN')}</span>
                 </div>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-ink/60">
+                    Size
+                    <select
+                      value={quickViewSize}
+                      onChange={(event) => setQuickViewSize(event.target.value)}
+                      className="mt-1 h-10 w-full rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink"
+                    >
+                      {quickView.sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-xs font-medium text-ink/60">
+                    Color
+                    <select
+                      value={quickViewColor}
+                      onChange={(event) => setQuickViewColor(event.target.value)}
+                      className="mt-1 h-10 w-full rounded-lg border border-ink/15 bg-white px-3 text-sm text-ink"
+                    >
+                      {quickView.colors.map((color) => (
+                        <option key={color} value={color}>{getFashionColorName(color, quickView)}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={() => navigate(`/fashion/${quickView.id}`)}
@@ -345,10 +402,24 @@ export default function FashionListing() {
                     View Details
                   </button>
                   <button
-                    onClick={() => { toast.success('Added to cart'); setQuickView(null); }}
-                    className="flex-1 rounded-full border border-rose-500 py-3 text-sm font-medium text-rose-600 hover:bg-rose-500 hover:text-white"
+                    disabled={quickView.stock === 0}
+                    onClick={() => {
+                      const added = addToCart({
+                        productId: quickView.id,
+                        size: quickViewSize,
+                        color: quickViewColor,
+                        quantity: 1,
+                      });
+                      if (!added) {
+                        toast.error(quickView.stock === 0 ? 'This item is out of stock' : 'Requested quantity exceeds available stock');
+                        return;
+                      }
+                      toast.success(`${quickView.name} added to cart`);
+                      setQuickView(null);
+                    }}
+                    className="flex-1 rounded-full border border-rose-500 py-3 text-sm font-medium text-rose-600 hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Add to Cart
+                    {quickView.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
                   </button>
                 </div>
               </div>

@@ -2,20 +2,25 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Heart, ShoppingBag, Truck, Scissors, ShieldCheck, Minus, Plus, ChevronRight } from 'lucide-react';
-import { fashionProducts, fashionReviews } from '@/data/fashion';
+import { fashionReviews, getFashionColorName } from '@/data/fashion';
 import { Stagger, StaggerItem } from '@/components/Reveal';
+import { useFashionStore } from '@/contexts/FashionStoreContext';
+import { useCatalog } from '@/contexts/CatalogContext';
+import { useAuth } from '@/contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 export default function FashionProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { addToCart: addItemToCart, wishlistIds, toggleWishlist } = useFashionStore();
+  const { fashionProducts } = useCatalog();
   const product = fashionProducts.find((p) => p.id === id);
   const [activeImg, setActiveImg] = useState(0);
   const [size, setSize] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
-  const [wish, setWish] = useState(false);
   const [tab, setTab] = useState<'description' | 'fabric' | 'reviews' | 'stitching'>('description');
 
   if (!product) {
@@ -29,12 +34,42 @@ export default function FashionProduct() {
 
   const addToCart = () => {
     if (!size) { toast.error('Please select a size'); return; }
-    toast.success('Added to cart');
+    const added = addItemToCart({
+      productId: product.id,
+      size,
+      color: color ?? product.colors[0] ?? '',
+      quantity: qty,
+    });
+    if (!added) {
+      toast.error(product.stock === 0 ? 'This item is out of stock' : 'Requested quantity exceeds available stock');
+      return;
+    }
+    toast.success(`${product.name} added to cart`);
   };
 
   const buyNow = () => {
     if (!size) { toast.error('Please select a size'); return; }
+    const added = addItemToCart({
+      productId: product.id,
+      size,
+      color: color ?? product.colors[0] ?? '',
+      quantity: qty,
+    });
+    if (!added) {
+      toast.error(product.stock === 0 ? 'This item is out of stock' : 'Requested quantity exceeds available stock');
+      return;
+    }
     navigate('/fashion/checkout');
+  };
+
+  const wish = wishlistIds.includes(product.id);
+  const handleWishlistToggle = () => {
+    if (!isAuthenticated) {
+      toast.error('Sign in to add items to your wishlist');
+      navigate(`/login?returnTo=${encodeURIComponent(`/fashion/${product.id}`)}`);
+      return;
+    }
+    toggleWishlist(product.id);
   };
 
   return (
@@ -115,7 +150,8 @@ export default function FashionProduct() {
                     color === c ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-ink/15'
                   }`}
                   style={{ background: c }}
-                  aria-label={`Color ${c}`}
+                  aria-label={`Color ${getFashionColorName(c, product)}`}
+                  title={getFashionColorName(c, product)}
                 />
               ))}
             </div>
@@ -147,29 +183,41 @@ export default function FashionProduct() {
                 <Minus className="h-4 w-4" />
               </button>
               <span className="w-6 text-center text-sm font-medium">{qty}</span>
-              <button onClick={() => setQty((q) => q + 1)} className="text-ink/60 hover:text-rose-600">
+              <button
+                onClick={() => setQty((q) => Math.min(product.stock ?? Number.POSITIVE_INFINITY, q + 1))}
+                disabled={product.stock !== undefined && qty >= product.stock}
+                className="text-ink/60 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
+            {product.stock !== undefined && (
+              <p className="mt-2 text-sm text-ink/60">
+                {product.stock > 0 ? `${product.stock} in stock` : 'Currently out of stock'}
+              </p>
+            )}
           </div>
 
           {/* Actions */}
           <div className="mt-8 flex gap-3">
             <button
               onClick={addToCart}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-rose-500 py-3.5 text-sm font-medium text-rose-600 transition-all hover:bg-rose-500 hover:text-white"
+              disabled={product.stock === 0}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-rose-500 py-3.5 text-sm font-medium text-rose-600 transition-all hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" />
-              Add to Cart
+              {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
             </button>
             <button
               onClick={buyNow}
-              className="flex-1 rounded-full bg-rose-500 py-3.5 text-sm font-medium text-white transition-all hover:bg-rose-600"
+              disabled={product.stock === 0}
+              className="flex-1 rounded-full bg-rose-500 py-3.5 text-sm font-medium text-white transition-all hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Buy Now
             </button>
             <button
-              onClick={() => { setWish((w) => !w); toast.success(wish ? 'Removed' : 'Wishlisted'); }}
+              onClick={handleWishlistToggle}
+              aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'}
               className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 transition-all hover:border-rose-500"
             >
               <Heart className={`h-5 w-5 ${wish ? 'fill-rose-500 text-rose-500' : 'text-ink/60'}`} />

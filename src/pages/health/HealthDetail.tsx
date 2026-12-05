@@ -2,7 +2,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronRight, Check, Star } from 'lucide-react';
 import { healthDiseases } from '@/data/health';
-import { healthPackages } from '@/data/health';
+import { useCatalog } from '@/contexts/CatalogContext';
 import { Stagger, StaggerItem } from '@/components/Reveal';
 import Reveal from '@/components/Reveal';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 export default function HealthDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { healthPackages } = useCatalog();
   const disease = healthDiseases.find((d) => d.id === id);
 
   if (!disease) {
@@ -23,6 +24,11 @@ export default function HealthDetail() {
   }
 
   const featuredPackages = healthPackages.slice(0, 3);
+  const bookingPath = (packageId?: string) => {
+    const params = new URLSearchParams({ condition: disease.id });
+    if (packageId) params.set('package', packageId);
+    return `/health/book?${params.toString()}`;
+  };
 
   return (
     <div className="pt-28">
@@ -42,10 +48,10 @@ export default function HealthDetail() {
             <h1 className="font-display text-4xl leading-tight text-ink md:text-5xl">{disease.name} Nutrition</h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-ink/70">{disease.overview}</p>
             <div className="mt-8 flex gap-3">
-              <button onClick={() => navigate('/health/book')} className="rounded-full bg-rose-500 px-7 py-3.5 text-sm font-medium text-white hover:bg-rose-600">
+              <button onClick={() => navigate(bookingPath())} className="rounded-full bg-rose-500 px-7 py-3.5 text-sm font-medium text-white hover:bg-rose-600">
                 Book Consultation
               </button>
-              <button onClick={() => navigate('/health/packages')} className="rounded-full border border-rose-500 px-7 py-3.5 text-sm font-medium text-rose-600 hover:bg-rose-500 hover:text-white">
+              <button onClick={() => navigate(`/health/packages?condition=${encodeURIComponent(disease.id)}`)} className="rounded-full border border-rose-500 px-7 py-3.5 text-sm font-medium text-rose-600 hover:bg-rose-500 hover:text-white">
                 View Packages
               </button>
             </div>
@@ -122,7 +128,7 @@ export default function HealthDetail() {
                     ))}
                   </ul>
                   <button
-                    onClick={() => navigate('/health/book')}
+                    onClick={() => navigate(bookingPath(pkg.id))}
                     className={`mt-6 w-full rounded-full py-3 text-sm font-medium transition-all ${
                       pkg.popular ? 'bg-rose-500 text-white hover:bg-rose-600' : 'border border-rose-500 text-rose-600 hover:bg-rose-500 hover:text-white'
                     }`}
@@ -186,7 +192,7 @@ export default function HealthDetail() {
           <h2 className="font-display text-3xl text-cream-100 md:text-4xl">
             Ready to begin your <span className="text-gold-gradient">healing</span>?
           </h2>
-          <button onClick={() => navigate('/health/book')} className="mt-6 inline-flex items-center gap-2 rounded-full bg-rose-500 px-8 py-3.5 text-sm font-medium text-white hover:bg-rose-600">
+          <button onClick={() => navigate(bookingPath())} className="mt-6 inline-flex items-center gap-2 rounded-full bg-rose-500 px-8 py-3.5 text-sm font-medium text-white hover:bg-rose-600">
             Book Consultation <ArrowRight className="h-4 w-4" />
           </button>
         </div>

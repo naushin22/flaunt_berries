@@ -14,6 +14,8 @@ export type Product = {
   rating: number;
   reviews: number;
   collection: string;
+  stock?: number;
+  colorNames?: string[];
   isNew?: boolean;
   isCouture?: boolean;
 };
@@ -193,6 +195,8 @@ export const fashionFilters = {
     { name: 'Olive', hex: '#7B7A4D' },
     { name: 'Noir', hex: '#2F2F2F' },
     { name: 'Ivory', hex: '#FFFFFF' },
+    { name: 'Blush', hex: '#E2A589' },
+    { name: 'Champagne Gold', hex: '#D69E6B' },
   ],
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'Free Size'],
   priceRanges: [
@@ -202,6 +206,15 @@ export const fashionFilters = {
     { label: '₹50,000+', min: 50000, max: 1000000 },
   ],
   collections: fashionCollections,
+};
+
+export const getFashionColorName = (hex: string, product?: Product) => {
+  const productColorIndex = product?.colors.findIndex((color) => color.toLowerCase() === hex.toLowerCase()) ?? -1;
+  if (productColorIndex >= 0) {
+    const productColorName = product?.colorNames?.[productColorIndex];
+    if (productColorName) return productColorName;
+  }
+  return fashionFilters.colors.find((color) => color.hex.toLowerCase() === hex.toLowerCase())?.name ?? hex;
 };
 
 export const fashionReviews = [

@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import SectionHeading from '@/components/SectionHeading';
 import Reveal from '@/components/Reveal';
+import { contactEmail } from '@/lib/bookingLinks';
 
 type LegalContent = {
   title: string;
@@ -17,7 +18,7 @@ const legalContent: Record<string, LegalContent> = {
       { heading: 'How We Use Your Information', body: 'Your information is used to fulfil orders, schedule consultations, personalise nutrition plans, deliver healing sessions and communicate with you. We never sell your data to third parties.' },
       { heading: 'Medical Data', body: 'Any medical reports you upload are treated with the strictest confidentiality. They are reviewed only by your assigned nutritionist and stored securely. You may request deletion at any time.' },
       { heading: 'Data Security', body: 'We use industry-standard encryption and security measures to protect your information. Access is restricted to authorised personnel only.' },
-      { heading: 'Your Rights', body: 'You have the right to access, correct or delete your personal data. To exercise these rights, contact us at hello@flauntberries.com.' },
+      { heading: 'Your Rights', body: `You have the right to access, correct or delete your personal data. To exercise these rights, contact us at ${contactEmail}.` },
     ],
   },
   refund: {
@@ -25,9 +26,9 @@ const legalContent: Record<string, LegalContent> = {
     updated: 'July 2026',
     sections: [
       { heading: 'Fashion', body: 'Ready-to-wear pieces can be returned within 7 days of delivery, unworn and with original tags. Made-to-measure and couture pieces are non-returnable. Refunds are processed to the original payment method within 7–10 business days.' },
-      { heading: 'Health Consultations', body: 'Single consultations are non-refundable once the session has been conducted. Monthly packages are refundable on a pro-rata basis for unused weeks, within the first 14 days.' },
-      { heading: 'Healing Sessions', body: 'Sessions can be rescheduled up to 24 hours in advance at no cost. Cancellations within 24 hours are non-refundable.' },
-      { heading: 'How to Request', body: 'To initiate a refund, email hello@flauntberries.com with your order ID and reason. Our team will respond within 48 hours.' },
+      { heading: 'Health Consultations', body: 'Consultation requests are coordinated through WhatsApp; no payment is collected on the website when you request a booking. Contact us through WhatsApp to cancel or reschedule. Single consultations are non-refundable once conducted. Monthly packages are refundable on a pro-rata basis for unused weeks, within the first 14 days.' },
+      { heading: 'Healing Sessions', body: 'Booking, cancellation and rescheduling requests are handled through WhatsApp. Sessions can be rescheduled up to 24 hours in advance at no cost. Cancellations within 24 hours are non-refundable if payment has already been made.' },
+      { heading: 'How to Request', body: 'For a fashion return or exchange, sign in, open My Orders, choose the relevant order and continue in WhatsApp with the request details. The team will confirm eligibility and next steps.' },
     ],
   },
   shipping: {

@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { Upload, Check, Calendar, Clock, ChevronRight, PartyPopper, Lock } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Upload, Check, Calendar, CalendarPlus, Clock, ChevronRight, MessageCircle } from 'lucide-react';
 import { healthCategories } from '@/data/health';
-import { healthPackages } from '@/data/health';
 import { healingTimeSlots } from '@/data/healing';
+import { useCatalog } from '@/contexts/CatalogContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { createGoogleCalendarUrl, createWhatsAppUrl, formatBookingDate } from '@/lib/bookingLinks';
 import toast from 'react-hot-toast';
 
 const dates = Array.from({ length: 14 }).map((_, i) => {
@@ -17,43 +18,70 @@ const dates = Array.from({ length: 14 }).map((_, i) => {
 });
 
 export default function HealthBooking() {
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { healthPackages } = useCatalog();
   const [step, setStep] = useState(1);
-  const [disease, setDisease] = useState('');
-  const [pkg, setPkg] = useState('');
+  const [disease, setDisease] = useState(() => searchParams.get('condition') ?? '');
+  const [pkg, setPkg] = useState(() => searchParams.get('package') ?? '');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [date, setDate] = useState<number | null>(null);
   const [time, setTime] = useState('');
-  const [uploaded, setUploaded] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [report, setReport] = useState<File | null>(null);
+  const reportInputRef = useRef<HTMLInputElement>(null);
+  const [requestStarted, setRequestStarted] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [step]);
+
+  const selectedDisease = healthCategories.find((condition) => condition.id === disease);
+  const selectedPackage = healthPackages.find((healthPackage) => healthPackage.id === pkg);
+  const appointmentDate = date === null ? null : dates[date];
+
+  const bookingMessage = selectedDisease && selectedPackage && appointmentDate && [
+    'Hello, I would like to request a Flaunt Berries Health consultation.',
+    `Name: ${name.trim()}`,
+    `Phone: ${phone.trim()}`,
+    `Email: ${email.trim()}`,
+    `Condition: ${selectedDisease.name}`,
+    `Package: ${selectedPackage.name} (${selectedPackage.duration})`,
+    `Session date: ${formatBookingDate(appointmentDate)}`,
+    `Preferred time: ${time} (India time)`,
+    `Package price: ₹${selectedPackage.price.toLocaleString('en-IN')}`,
+    `Medical report: ${report ? `${report.name} (not attached; I will attach it in WhatsApp if needed)` : 'Not provided'}`,
+  ].join('\n');
+
+  const cancellationMessage = selectedDisease && selectedPackage && appointmentDate && [
+    'Hello, I need to cancel or reschedule my Flaunt Berries Health consultation request.',
+    `Name: ${name.trim()}`,
+    `Phone: ${phone.trim()}`,
+    `Condition: ${selectedDisease.name}`,
+    `Package: ${selectedPackage.name}`,
+    `Scheduled date and time: ${formatBookingDate(appointmentDate)} at ${time} (India time)`,
+    'Please help me cancel or choose another time.',
+  ].join('\n');
+
+  const calendarUrl = selectedDisease && selectedPackage && appointmentDate && time
+    ? createGoogleCalendarUrl({
+        title: 'Flaunt Berries Health consultation',
+        details: `Nutrition consultation · ${selectedPackage.name} · ${selectedPackage.duration}`,
+        date: appointmentDate,
+        time,
+        durationMinutes: 60,
+      })
+    : '';
 
   const next = () => {
-    if (step === 1 && (!disease || !pkg)) { toast.error('Please select a condition and package'); return; }
+    if (step === 1 && (!selectedDisease || !selectedPackage || !name.trim() || !phone.trim() || !email.trim() || !email.includes('@'))) {
+      toast.error('Enter your name, phone and a valid email, then select a condition and package');
+      return;
+    }
     if (step === 2 && (date === null || !time)) { toast.error('Please pick a date and time'); return; }
-    setStep((s) => Math.min(s + 1, 4));
+    setStep((currentStep) => Math.min(currentStep + 1, 3));
   };
-
-  const pay = () => {
-    setSuccess(true);
-    setTimeout(() => toast.success('Appointment confirmed!'), 300);
-  };
-
-  if (success) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center px-6 pt-28">
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.1 }} className="flex h-20 w-20 items-center justify-center rounded-full bg-rose-500/10">
-          <PartyPopper className="h-10 w-10 text-rose-500" />
-        </motion.div>
-        <h1 className="mt-6 font-display text-4xl">Appointment Confirmed</h1>
-        <p className="mt-3 max-w-sm text-center text-sm text-ink/60">
-          Your consultation is booked. A confirmation and video link have been sent to your email. We can't wait to begin your journey.
-        </p>
-        <div className="mt-6 flex gap-3">
-          <button onClick={() => navigate('/health/dashboard')} className="rounded-full bg-rose-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-rose-600">Go to Dashboard</button>
-          <button onClick={() => navigate('/health')} className="rounded-full border border-rose-500 px-6 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-500 hover:text-white">Back to Health</button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="pt-28">
@@ -65,7 +93,7 @@ export default function HealthBooking() {
 
         {/* Stepper */}
         <div className="mb-10 flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.2em] md:gap-4">
-          {['Details', 'Schedule', 'Reports', 'Payment'].map((s, i) => (
+          {['Details', 'Schedule', 'Request'].map((s, i) => (
             <div key={s} className="flex items-center gap-2 md:gap-4">
               <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[0.7rem] ${
                 step > i + 1 ? 'border-rose-500 bg-rose-500 text-white' : step === i + 1 ? 'border-rose-500 text-rose-600' : 'border-ink/20 text-ink/40'
@@ -73,7 +101,7 @@ export default function HealthBooking() {
                 {step > i + 1 ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
               <span className={step === i + 1 ? 'text-rose-600' : 'text-ink/40'}>{s}</span>
-              {i < 3 && <ChevronRight className="h-4 w-4 text-ink/20" />}
+              {i < 2 && <ChevronRight className="h-4 w-4 text-ink/20" />}
             </div>
           ))}
         </div>
@@ -101,10 +129,10 @@ export default function HealthBooking() {
                   </Select>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div><Label className="mb-2">Full Name</Label><Input placeholder="Your name" /></div>
-                  <div><Label className="mb-2">Phone</Label><Input placeholder="+91 ..." /></div>
+                  <div><Label className="mb-2">Full Name</Label><Input autoComplete="name" placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} /></div>
+                  <div><Label className="mb-2">Phone</Label><Input autoComplete="tel" type="tel" placeholder="+91 ..." value={phone} onChange={(event) => setPhone(event.target.value)} /></div>
                 </div>
-                <div><Label className="mb-2">Email</Label><Input type="email" placeholder="you@email.com" /></div>
+                <div><Label className="mb-2">Email</Label><Input autoComplete="email" type="email" placeholder="you@email.com" value={email} onChange={(event) => setEmail(event.target.value)} /></div>
               </motion.div>
             )}
 
@@ -146,46 +174,81 @@ export default function HealthBooking() {
 
             {step === 3 && (
               <motion.div key="s3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="rounded-3xl bg-white p-8 shadow-sm">
+                <div className="mb-6 rounded-xl bg-rose-50 p-4 text-sm">
+                  <p className="font-medium text-ink">{selectedDisease?.name} · {selectedPackage?.name}</p>
+                  <p className="mt-1 text-ink/60">
+                    {appointmentDate ? formatBookingDate(appointmentDate) : ''} at {time} · ₹{selectedPackage?.price.toLocaleString('en-IN')}
+                  </p>
+                </div>
                 <Label className="mb-3 flex items-center gap-2"><Upload className="h-4 w-4 text-rose-500" /> Upload Medical Reports (optional)</Label>
+                <input
+                  ref={reportInputRef}
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+
+                    const validType =
+                      ['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) ||
+                      /\.(pdf|jpe?g|png)$/i.test(file.name);
+                    if (!validType || file.size === 0 || file.size > 10 * 1024 * 1024) {
+                      setReport(null);
+                      event.target.value = '';
+                      toast.error('Choose a non-empty PDF, JPG or PNG file up to 10MB');
+                      return;
+                    }
+
+                    setReport(file);
+                    toast.success('Report selected');
+                  }}
+                />
                 <button
-                  onClick={() => { setUploaded(true); toast.success('Report uploaded'); }}
+                  type="button"
+                  onClick={() => reportInputRef.current?.click()}
                   className={`flex w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-10 transition-all ${
-                    uploaded ? 'border-rose-500 bg-rose-500/5' : 'border-ink/15 hover:border-rose-500'
+                    report ? 'border-rose-500 bg-rose-500/5' : 'border-ink/15 hover:border-rose-500'
                   }`}
                 >
-                  {uploaded ? <Check className="h-8 w-8 text-rose-500" /> : <Upload className="h-8 w-8 text-ink/40" />}
-                  <p className="text-sm font-medium">{uploaded ? 'Report uploaded' : 'Click to upload'}</p>
-                  <p className="text-xs text-ink/50">PDF, JPG, PNG up to 10MB</p>
+                  {report ? <Check className="h-8 w-8 text-rose-500" /> : <Upload className="h-8 w-8 text-ink/40" />}
+                  <p className="text-sm font-medium">{report ? 'File selected' : 'Choose a file'}</p>
+                  <p className="break-all text-xs text-ink/50">{report ? report.name : 'PDF, JPG, PNG up to 10MB'}</p>
                 </button>
-                <p className="mt-4 text-xs text-ink/50">Recent lab reports help us personalise your plan precisely. You can skip this step and email them later.</p>
-              </motion.div>
-            )}
-
-            {step === 4 && (
-              <motion.div key="s4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="rounded-3xl bg-white p-8 shadow-sm">
-                <div className="mb-5 flex items-center gap-2 text-sm text-ink/60">
-                  <Lock className="h-4 w-4 text-rose-500" /> Mock payment — no real charge
-                </div>
-                <div className="space-y-3">
-                  {['Credit / Debit Card', 'UPI', 'Net Banking'].map((m, i) => (
-                    <label key={m} className="flex cursor-pointer items-center gap-3 rounded-xl border border-ink/10 p-4 transition-all hover:border-rose-500 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-500/5">
-                      <input type="radio" name="pay" defaultChecked={i === 0} className="accent-rose-500" />
-                      <span className="text-sm font-medium">{m}</span>
-                    </label>
-                  ))}
-                </div>
-                <div className="mt-5 space-y-3">
-                  <Input placeholder="Card number" />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Input placeholder="MM / YY" />
-                    <Input placeholder="CVV" />
+                <p className="mt-4 text-xs text-ink/50">Reports are optional. WhatsApp can’t attach this local file automatically; if you want to share it, attach it manually in WhatsApp.</p>
+                <p className="mt-5 text-sm text-ink/60">No online payment is taken here. Your request details will be prepared in WhatsApp for you to review and send.</p>
+                {bookingMessage && (
+                  <div className="mt-5">
+                    <a
+                      href={createWhatsAppUrl(bookingMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setRequestStarted(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-medium text-white hover:bg-[#1fb95a]"
+                    >
+                      <MessageCircle className="h-4 w-4" /> Send booking details on WhatsApp
+                    </a>
                   </div>
-                </div>
-                <div className="mt-5 rounded-xl bg-cream-200 p-4 text-sm">
-                  <div className="flex justify-between"><span className="text-ink/60">Package</span><span className="font-medium">₹7,999</span></div>
-                  <div className="mt-1 flex justify-between"><span className="text-ink/60">Tax</span><span className="font-medium">₹0</span></div>
-                  <div className="mt-2 flex justify-between border-t border-ink/10 pt-2 font-display text-lg"><span>Total</span><span>₹7,999</span></div>
-                </div>
+                )}
+                {requestStarted && !requestSent && (
+                  <div role="status" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-ink/70">
+                    WhatsApp opened with your request. Review it there and tap Send, then confirm below.
+                    <button type="button" onClick={() => setRequestSent(true)} className="mt-3 block rounded-full bg-rose-500 px-4 py-2 text-sm font-medium text-white hover:bg-rose-600">
+                      I’ve sent my booking request
+                    </button>
+                  </div>
+                )}
+                {requestSent && cancellationMessage && (
+                  <div role="status" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-ink/70">
+                    Your booking request has been sent and is awaiting confirmation.
+                    <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border border-rose-300 px-4 py-2 font-medium text-rose-700 hover:bg-white">
+                      <CalendarPlus className="h-4 w-4" /> Add to Google Calendar
+                    </a>
+                    <a href={createWhatsAppUrl(cancellationMessage)} target="_blank" rel="noopener noreferrer" className="mt-2 block font-medium text-rose-700 underline">
+                      Need to cancel or reschedule? Message us
+                    </a>
+                  </div>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -193,18 +256,18 @@ export default function HealthBooking() {
           {/* Nav */}
           <div className="mt-6 flex justify-between">
             <button
-              onClick={() => setStep((s) => Math.max(1, s - 1))}
+              onClick={() => {
+                setRequestStarted(false);
+                setRequestSent(false);
+                setStep((currentStep) => Math.max(1, currentStep - 1));
+              }}
               className={`rounded-full border border-ink/15 px-6 py-3 text-sm ${step === 1 ? 'invisible' : 'hover:bg-rose-500/5'}`}
             >
               Back
             </button>
-            {step < 4 ? (
+            {step < 3 && (
               <button onClick={next} className="rounded-full bg-rose-500 px-8 py-3 text-sm font-medium text-white hover:bg-rose-600">
                 Continue
-              </button>
-            ) : (
-              <button onClick={pay} className="rounded-full bg-rose-500 px-8 py-3 text-sm font-medium text-white hover:bg-rose-600">
-                Pay & Confirm
               </button>
             )}
           </div>

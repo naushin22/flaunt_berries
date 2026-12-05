@@ -137,7 +137,7 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 1.2 }}
             className="mt-5 text-base font-medium uppercase tracking-[0.45em] text-rose-600 md:text-lg"
           >
-            Dt. KAJAL KASHYAP
+            Dr. KAJAL KASHYAP
           </motion.p>
         </motion.div>
 

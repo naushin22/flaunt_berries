@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Star } from 'lucide-react';
-import { healthPackages } from '@/data/health';
+import { useCatalog } from '@/contexts/CatalogContext';
 import { Stagger, StaggerItem } from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 
@@ -13,6 +13,16 @@ const accentMap = {
 
 export default function HealthPackages() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { healthPackages } = useCatalog();
+  const condition = searchParams.get('condition');
+
+  const bookPackage = (packageId: string) => {
+    const params = new URLSearchParams({ package: packageId });
+    if (condition) params.set('condition', condition);
+    navigate(`/health/book?${params.toString()}`);
+  };
+
   return (
     <div className="pt-28">
       <section className="bg-cream-200 py-16 text-center md:py-20">
@@ -62,7 +72,7 @@ export default function HealthPackages() {
                     ))}
                   </ul>
                   <button
-                    onClick={() => navigate('/health/book')}
+                    onClick={() => bookPackage(pkg.id)}
                     className={`mt-6 w-full rounded-full py-3 text-sm font-medium transition-all ${
                       pkg.popular
                         ? 'bg-rose-500 text-white hover:bg-rose-600'
