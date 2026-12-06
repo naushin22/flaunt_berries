@@ -1,11 +1,12 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Sparkles, Heart, Leaf, ChevronDown, Quote } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Sparkles, Heart, Leaf, ChevronDown, Quote, CalendarDays, Mountain } from 'lucide-react';
 import { Stagger, StaggerItem } from '@/components/Reveal';
-import { StatCounter } from '@/components/SectionHeading';
+import SectionHeading, { StatCounter } from '@/components/SectionHeading';
 import { healthStats } from '@/data/health';
 import WellnessQuiz from '@/components/WellnessQuiz';
+import { createWhatsAppUrl } from '@/lib/bookingLinks';
 
 const divisions = [
   {
@@ -236,6 +237,78 @@ export default function Home() {
               </StaggerItem>
             ))}
           </Stagger>
+        </div>
+      </section>
+
+      {/* COMMUNITY EVENTS AND RETREATS */}
+      <section className="relative overflow-hidden bg-cream-50 py-20">
+        <div className="container-lux px-6 md:px-12">
+          <SectionHeading
+            light={false}
+            eyebrow="Gather in community"
+            title={<>Experiences to <span className="text-gold-gradient">grow together</span></>}
+            subtitle="Join a workshop, healing circle or retreat when the next dates are announced."
+          />
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            <article className="group relative overflow-hidden rounded-3xl border border-rose-200/50 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-900/5 md:p-10">
+              <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-rose-200/35 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="rounded-full bg-rose-50 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-rose-700">Upcoming events</span>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600">
+                    <CalendarDays className="h-5 w-5" />
+                  </div>
+                </div>
+                <h3 className="mt-7 font-display text-2xl text-ink md:text-3xl">Workshops & healing circles</h3>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink/65">
+                  Small-group experiences for meditation, sound healing and mindful connection. Ask us about the next workshop or community gathering.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <p className="inline-flex rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700">
+                    New dates announced soon
+                  </p>
+                  <a
+                    href={createWhatsAppUrl('Hello, please let me know about upcoming Aatmic Healing workshops and healing circles.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-600"
+                  >
+                    Ask about upcoming events <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article className="group relative overflow-hidden rounded-3xl border border-amber-200/60 bg-gradient-to-br from-cream-100 to-rose-50 p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-900/5 md:p-10">
+              <div className="pointer-events-none absolute -bottom-16 -right-12 h-56 w-56 rounded-full bg-amber-200/35 blur-3xl transition-transform duration-500 group-hover:scale-125" />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="rounded-full bg-white/80 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-amber-800">Upcoming retreats</span>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-800">
+                    <Mountain className="h-5 w-5" />
+                  </div>
+                </div>
+                <h3 className="mt-7 font-display text-2xl text-ink md:text-3xl">Aatmic Healing Retreats</h3>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink/65">
+                  Take time to pause, reconnect and restore through guided healing and reflective practices. Location and retreat details will be shared when dates are confirmed.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <p className="inline-flex rounded-full border border-amber-300/80 px-3 py-1.5 text-xs font-medium text-amber-900">
+                    Retreat details coming soon
+                  </p>
+                  <a
+                    href={createWhatsAppUrl('Hello, please share details about upcoming Aatmic Healing retreats.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-amber-800/25 bg-white/75 px-5 py-3 text-sm font-medium text-amber-900 transition-colors hover:bg-white"
+                  >
+                    Ask about upcoming retreats <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
