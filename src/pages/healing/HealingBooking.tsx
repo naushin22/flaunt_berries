@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Calendar, Clock, ChevronRight, Check, MessageCircle } from 'lucide-react';
-import { getHealingOfferings, healingTimeSlots, healingSessionFormats, tarotReadingTopics, tarotSessionFormats } from '@/data/healing';
+import { getHealingOfferings, getTarotReadingTopics, healingTimeSlots, healingSessionFormats, isTarotService, tarotSessionFormats } from '@/data/healing';
 import { useCatalog } from '@/contexts/CatalogContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,11 +28,14 @@ export default function HealingBooking() {
   const { healingServices } = useCatalog();
   const requestedService = healingServices.find((item) => item.id === searchParams.get('service'));
   const requestedTopic = searchParams.get('topic');
+  const availableTarotTopics = getTarotReadingTopics(
+    isTarotService(requestedService) ? requestedService : undefined,
+  );
   const [step, setStep] = useState(requestedService ? 2 : 1);
   const [service, setService] = useState(requestedService?.id ?? '');
   const [offeringId, setOfferingId] = useState('');
   const [focusArea, setFocusArea] = useState(
-    requestedTopic && tarotReadingTopics.includes(requestedTopic) ? requestedTopic : '',
+    requestedTopic && availableTarotTopics.includes(requestedTopic) ? requestedTopic : '',
   );
   const [sessionFormat, setSessionFormat] = useState('');
   const [practicePreferences, setPracticePreferences] = useState('');
@@ -49,8 +52,9 @@ export default function HealingBooking() {
   }, [step]);
 
   const selected = healingServices.find((item) => item.id === service);
+  const selectedIsTarot = isTarotService(selected);
   const selectedOffering = selected ? getHealingOfferings(selected).find((offering) => offering.id === offeringId) : undefined;
-  const availableFormats = selected?.id === 'tarot' ? tarotSessionFormats : healingSessionFormats;
+  const availableFormats = selectedIsTarot ? tarotSessionFormats : healingSessionFormats;
   const appointmentDate = date === null ? null : dates[date];
 
   const bookingMessage = selected && selectedOffering && appointmentDate && [
@@ -62,7 +66,7 @@ export default function HealingBooking() {
     `Package: ${selectedOffering.name}`,
     `Duration: ${selectedOffering.duration}`,
     `Format: ${sessionFormat}`,
-    ...(selected.id === 'tarot' && focusArea ? [`Tarot focus: ${focusArea}`] : []),
+    ...(selectedIsTarot && focusArea ? [`Tarot focus: ${focusArea}`] : []),
     ...(practicePreferences.trim() ? [`Practice preferences / notes: ${practicePreferences.trim()}`] : []),
     `Session date: ${formatBookingDate(appointmentDate)}`,
     `Preferred time: ${time} (India time)`,
@@ -85,8 +89,8 @@ export default function HealingBooking() {
       toast.error('Please choose a service');
       return;
     }
-    if (step === 2 && (!selectedOffering || (selected?.id === 'tarot' && !focusArea))) {
-      toast.error(selected?.id === 'tarot' && !focusArea ? 'Please choose a Tarot reading focus' : 'Please choose a package');
+    if (step === 2 && (!selectedOffering || (selectedIsTarot && !focusArea))) {
+      toast.error(selectedIsTarot && !focusArea ? 'Please choose a Tarot reading focus' : 'Please choose a package');
       return;
     }
     if (step === 3 && !sessionFormat) {
@@ -193,7 +197,7 @@ export default function HealingBooking() {
                   <h2 className="font-display text-2xl text-ink">Choose a package</h2>
                   <p className="mt-2 text-sm text-ink/60">Pricing can be confirmed or updated by the Aatmic Healing team.</p>
                 </div>
-                {selected.id === 'tarot' && (
+                {selectedIsTarot && (
                   <div className="rounded-2xl border border-rose-200/50 bg-white p-5">
                     <Label htmlFor="tarot-focus" className="mb-2 text-ink">What would you like guidance on?</Label>
                     <Select
@@ -204,7 +208,7 @@ export default function HealingBooking() {
                         <SelectValue placeholder="Choose a reading focus" />
                       </SelectTrigger>
                       <SelectContent className="max-h-72 border-rose-200 bg-white text-ink shadow-xl">
-                        {tarotReadingTopics.map((topic) => (
+                        {getTarotReadingTopics(selected).map((topic) => (
                           <SelectItem key={topic} value={topic} className="focus:bg-rose-50 focus:text-rose-700">{topic}</SelectItem>
                         ))}
                       </SelectContent>
@@ -281,7 +285,7 @@ export default function HealingBooking() {
                   <div className="mb-5 rounded-xl bg-rose-500/10 p-4">
                     <p className="font-display text-lg text-ink">{selected.name} · {selectedOffering?.name}</p>
                     <p className="text-sm text-ink/60">{selectedOffering?.duration} · {sessionFormat} · {priceLabel(selectedOffering?.price ?? 0)}</p>
-                    {selected.id === 'tarot' && focusArea && <p className="mt-1 text-sm text-ink/60">{focusArea}</p>}
+                    {selectedIsTarot && focusArea && <p className="mt-1 text-sm text-ink/60">{focusArea}</p>}
                     <p className="mt-1 text-sm text-ink/60">{appointmentDate ? formatBookingDate(appointmentDate) : ''} at {time}</p>
                   </div>
                 )}

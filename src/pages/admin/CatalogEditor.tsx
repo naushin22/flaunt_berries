@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { fashionCollections, fashionCategories, getFashionColorName, type Product } from '@/data/fashion';
-import { getHealingOfferings, type HealingOffering, type HealingService } from '@/data/healing';
+import { getHealingOfferings, getTarotReadingTopics, isTarotService, type HealingOffering, type HealingService } from '@/data/healing';
 import type { Package } from '@/data/health';
 import { catalogSlug, uploadCatalogImage } from '@/lib/catalog';
 import toast from 'react-hot-toast';
@@ -311,6 +311,7 @@ function HealingServiceForm({
   const [id] = useState(() => item?.id ?? crypto.randomUUID());
   const [isActive, setIsActive] = useState(active);
   const [name, setName] = useState(item?.name ?? '');
+  const isTarot = isTarotService({ id, name });
   const [tagline, setTagline] = useState(item?.tagline ?? '');
   const [description, setDescription] = useState(item?.description ?? '');
   const [duration, setDuration] = useState(item?.duration ?? '');
@@ -318,6 +319,9 @@ function HealingServiceForm({
   const [icon, setIcon] = useState(item?.icon ?? 'Sparkles');
   const [image, setImage] = useState(item?.image ?? '');
   const [benefits, setBenefits] = useState(item?.benefits.join('\n') ?? '');
+  const [readingTopics, setReadingTopics] = useState<string[]>(() => (
+    item && isTarotService(item) ? getTarotReadingTopics(item) : []
+  ));
   const [offerings, setOfferings] = useState<Array<Omit<HealingOffering, 'price'> & { price: string }>>(() => {
     const defaults = item ? getHealingOfferings(item) : [];
     return defaults.length
@@ -334,8 +338,24 @@ function HealingServiceForm({
     )));
   };
 
+  const updateReadingTopic = (index: number, value: string) => {
+    setReadingTopics((current) => current.map((topic, currentIndex) => (
+      currentIndex === index ? value : topic
+    )));
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const readingTopicItems = readingTopics.map((topic) => topic.trim());
+    if (isTarot && (
+      !readingTopicItems.length
+      || readingTopicItems.some((topic) => !topic)
+      || new Set(readingTopicItems.map((topic) => topic.toLocaleLowerCase())).size !== readingTopicItems.length
+    )) {
+      toast.error('Add at least one unique Tarot reading focus and complete every field.');
+      return;
+    }
+
     const hasInvalidOffering = offerings.some((offering) => (
       !offering.name.trim()
       || !offering.duration.trim()
@@ -369,6 +389,7 @@ function HealingServiceForm({
         image: image.trim(),
         benefits: splitList(benefits),
         offerings: offeringItems,
+        readingTopics: isTarot ? readingTopicItems : undefined,
       },
     });
   };
@@ -385,6 +406,47 @@ function HealingServiceForm({
       </div>
       <Field label="Description"><Textarea value={description} onChange={(event) => setDescription(event.target.value)} className={areaClass} /></Field>
       <Field label="Benefits (one per line)"><Textarea value={benefits} onChange={(event) => setBenefits(event.target.value)} className={areaClass} /></Field>
+      {isTarot && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-ink/65">Tarot reading focus options *</p>
+              <p className="mt-1 text-xs text-ink/50">Add or remove choices shown in the customer booking dropdown.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReadingTopics((current) => [...current, ''])}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 px-4 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add focus
+            </button>
+          </div>
+          {readingTopics.map((topic, index) => (
+            <div key={index} className="flex items-end gap-3">
+              <div className="flex-1">
+                <Field label={`Focus ${index + 1} *`}>
+                  <Input
+                    required
+                    value={topic}
+                    onChange={(event) => updateReadingTopic(index, event.target.value)}
+                    className={fieldClass}
+                    placeholder="Love & Relationships"
+                  />
+                </Field>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReadingTopics((current) => current.filter((_, currentIndex) => currentIndex !== index))}
+                aria-label={`Remove Tarot focus ${index + 1}`}
+                title="Remove focus"
+                className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/45 transition hover:bg-rose-50 hover:text-rose-700"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

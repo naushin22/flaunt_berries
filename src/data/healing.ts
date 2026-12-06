@@ -10,6 +10,7 @@ export type HealingService = {
   image: string;
   benefits: string[];
   offerings?: HealingOffering[];
+  readingTopics?: string[];
 };
 
 export type HealingOffering = {
@@ -19,6 +20,34 @@ export type HealingOffering = {
   duration: string;
   price: number;
 };
+
+export const tarotReadingTopics = [
+  'Love & Relationships',
+  'Career & Professional Life',
+  'Money & Abundance',
+  'Spiritual Growth',
+  'Self-Discovery & Personal Growth',
+  'Future Possibilities',
+  'Yes / No',
+  'Soulmate & Twin Flame',
+  'Feminine Energy',
+  'Angel & Oracle Cards',
+];
+
+export function isTarotService(service?: Pick<HealingService, 'id' | 'name'> | null): boolean {
+  return Boolean(service && (
+    service.id === 'tarot'
+    || service.name.toLocaleLowerCase().includes('tarot')
+  ));
+}
+
+export function findTarotService(services: HealingService[]): HealingService | undefined {
+  return services.find((service) => (
+    isTarotService(service)
+    && service.id !== 'tarot'
+    && Boolean(service.readingTopics?.length)
+  )) ?? services.find((service) => service.id === 'tarot') ?? services.find(isTarotService);
+}
 
 const img = (id: string, w = 800, h = 600) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`;
@@ -34,6 +63,7 @@ export const healingServices: HealingService[] = [
     price: 0,
     image: img('3052568'),
     benefits: ['Clarity on decisions', 'A fresh perspective', 'Intuitive insight'],
+    readingTopics: tarotReadingTopics,
   },
   {
     id: 'reiki-healing',
@@ -147,21 +177,12 @@ export const healingServices: HealingService[] = [
   },
 ];
 
-export const tarotReadingTopics = [
-  'Love & Relationships',
-  'Career & Professional Life',
-  'Money & Abundance',
-  'Spiritual Growth',
-  'Self-Discovery & Personal Growth',
-  'Future Possibilities',
-  'Yes / No',
-  'Soulmate & Twin Flame',
-  'Feminine Energy',
-  'Angel & Oracle Cards',
-];
-
 export const healingSessionFormats = ['In person', 'Online video', 'Distance session'];
 export const tarotSessionFormats = ['Video call', 'Audio call', 'Chat'];
+
+export function getTarotReadingTopics(service?: HealingService): string[] {
+  return service?.readingTopics?.length ? service.readingTopics : tarotReadingTopics;
+}
 
 export const legacyHealingServiceIds = [
   'energy-healing',
@@ -184,7 +205,7 @@ export function getHealingOfferings(serviceOrId: HealingService | string): Heali
   if (!service) return [];
   if (service.offerings?.length) return service.offerings;
 
-  if (service.id === 'tarot') {
+  if (isTarotService(service)) {
     return [
       {
         id: 'one-question',

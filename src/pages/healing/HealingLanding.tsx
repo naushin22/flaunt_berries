@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { healingTestimonials, tarotReadingTopics } from '@/data/healing';
+import { findTarotService, getTarotReadingTopics, healingTestimonials } from '@/data/healing';
 import { useCatalog } from '@/contexts/CatalogContext';
 import { getHealingIcon } from '@/lib/healingIcons';
 import { Stagger, StaggerItem } from '@/components/Reveal';
@@ -12,6 +12,8 @@ import { Star } from 'lucide-react';
 export default function HealingLanding() {
   const navigate = useNavigate();
   const { healingServices } = useCatalog();
+  const tarotService = findTarotService(healingServices);
+  const tarotTopics = getTarotReadingTopics(tarotService);
 
   return (
     <div className="relative overflow-hidden bg-[#fff7f2] pt-28 text-ink">
@@ -140,11 +142,11 @@ export default function HealingLanding() {
               Select a reading focus, then choose a session package and consultation format.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              {tarotReadingTopics.map((topic) => (
+              {tarotTopics.map((topic) => (
                 <button
                   key={topic}
                   type="button"
-                  onClick={() => navigate(`/healing/book?service=tarot&topic=${encodeURIComponent(topic)}`)}
+                  onClick={() => navigate(`/healing/book?service=${encodeURIComponent(tarotService?.id ?? 'tarot')}&topic=${encodeURIComponent(topic)}`)}
                   className="rounded-full border border-rose-200 bg-white px-4 py-2.5 text-sm text-ink transition-colors hover:border-rose-500 hover:bg-rose-50"
                 >
                   {topic}

@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useCatalog, type ManagedCatalogItem } from '@/contexts/CatalogContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFashionColorName, type Product } from '@/data/fashion';
-import { getHealingOfferings, type HealingService } from '@/data/healing';
+import { getHealingOfferings, getTarotReadingTopics, isTarotService, type HealingService } from '@/data/healing';
 import type { Package as HealthPackage } from '@/data/health';
 import CatalogEditor, { type CatalogEditorState, type CatalogSaveRequest } from '@/pages/admin/CatalogEditor';
 import toast from 'react-hot-toast';
@@ -669,7 +669,19 @@ function HealingRow({
         <p className="mt-1 max-w-48 truncate text-xs text-ink/45">{item.tagline}</p>
       </td>
       <td className="px-5 py-4 text-ink/65">{item.duration}</td>
-      <td className="px-5 py-4 text-ink/65">{offerings.length} options</td>
+      <td className="px-5 py-4 text-ink/65">
+        <p>{offerings.length} options</p>
+        {isTarotService(item) && (
+          <button
+            type="button"
+            onClick={onEdit}
+            disabled={disabled}
+            className="mt-1 text-left text-xs font-medium text-rose-700 underline decoration-rose-200 underline-offset-2 transition hover:decoration-rose-500 disabled:opacity-40"
+          >
+            Manage {getTarotReadingTopics(item).length} focus choices
+          </button>
+        )}
+      </td>
       <td className="px-5 py-4 font-medium">{Number.isFinite(startingPrice) ? price(startingPrice) : price(item.price)}</td>
       <td className="px-5 py-4"><StatusBadge active={entry.isActive} /></td>
       <td className="px-5 py-4"><RowActions active={entry.isActive} disabled={disabled} onEdit={onEdit} onRemove={onRemove} onRestore={onRestore} /></td>

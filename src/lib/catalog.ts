@@ -55,6 +55,7 @@ const healingServiceSchema: z.ZodType<HealingService> = z.object({
   image: z.string().min(1),
   benefits: z.array(z.string()),
   offerings: z.array(offeringSchema).optional(),
+  readingTopics: z.array(z.string().min(1)).optional(),
 });
 
 const catalogRowSchema = z.object({
