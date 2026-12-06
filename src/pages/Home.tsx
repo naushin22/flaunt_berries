@@ -81,7 +81,14 @@ export default function Home() {
     <div>
       {/* HERO */}
       <section ref={heroRef} className="relative flex min-h-screen items-center justify-center overflow-hidden bg-cream-100">
-        <motion.div style={{ y: yBlob }} className="pointer-events-none absolute inset-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 md:hidden"
+          style={{
+            backgroundImage: 'radial-gradient(ellipse at 24% 22%, rgba(201, 139, 121, 0.2), transparent 58%), radial-gradient(ellipse at 78% 78%, rgba(115, 123, 81, 0.15), transparent 58%)',
+          }}
+        />
+        <motion.div style={{ y: yBlob }} className="pointer-events-none absolute inset-0 hidden md:block">
           <div className="absolute left-1/4 top-1/4 h-[40rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-300/30 blur-3xl animate-gradient-pan" />
           <div className="absolute right-1/4 bottom-1/4 h-[35rem] w-[35rem] translate-x-1/2 translate-y-1/2 rounded-full bg-olive-300/25 blur-3xl animate-gradient-pan" />
           <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-200/40 blur-3xl" />
