@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, Upload } from 'lucide-react';
+import { ImagePlus, Plus, Trash2, Upload } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -318,29 +318,42 @@ function HealingServiceForm({
   const [icon, setIcon] = useState(item?.icon ?? 'Sparkles');
   const [image, setImage] = useState(item?.image ?? '');
   const [benefits, setBenefits] = useState(item?.benefits.join('\n') ?? '');
-  const [offerings, setOfferings] = useState(() => item
-    ? getHealingOfferings(item).map(({ name: optionName, duration: optionDuration, price: optionPrice, description: optionDescription }) =>
-        `${optionName} | ${optionDuration} | ${optionPrice} | ${optionDescription}`)
-      .join('\n')
-    : '');
+  const [offerings, setOfferings] = useState<Array<Omit<HealingOffering, 'price'> & { price: string }>>(() => {
+    const defaults = item ? getHealingOfferings(item) : [];
+    return defaults.length
+      ? defaults.map((offering) => ({ ...offering, price: String(offering.price) }))
+      : [{ id: crypto.randomUUID(), name: '', description: '', duration: '', price: '' }];
+  });
+
+  const updateOffering = (
+    index: number,
+    updates: Partial<Omit<HealingOffering, 'price'> & { price: string }>,
+  ) => {
+    setOfferings((current) => current.map((offering, currentIndex) => (
+      currentIndex === index ? { ...offering, ...updates } : offering
+    )));
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const offeringItems: HealingOffering[] = offerings.split(/\r?\n/).map((line, index) => {
-      const [optionName, optionDuration, optionPrice, ...descriptionParts] = line.split('|').map((part) => part.trim());
-      return {
-        id: `option-${index + 1}`,
-        name: optionName ?? '',
-        duration: optionDuration ?? '',
-        price: Number(optionPrice),
-        description: descriptionParts.join(' | '),
-      };
-    }).filter((offering) => offering.name || offering.duration || offering.price);
-
-    if (!offeringItems.length || offeringItems.some((offering) => !offering.name || !offering.duration || !Number.isFinite(offering.price) || offering.price < 0)) {
-      toast.error('Add service options as Name | Duration | Price | Description, one per line');
+    const hasInvalidOffering = offerings.some((offering) => (
+      !offering.name.trim()
+      || !offering.duration.trim()
+      || !offering.price.trim()
+      || !Number.isFinite(Number(offering.price))
+      || Number(offering.price) < 0
+    ));
+    if (!offerings.length || hasInvalidOffering) {
+      toast.error('Complete the name, duration and a valid price for every service option.');
       return;
     }
+    const offeringItems: HealingOffering[] = offerings.map((offering) => ({
+      ...offering,
+      name: offering.name.trim(),
+      duration: offering.duration.trim(),
+      description: offering.description.trim(),
+      price: Number(offering.price),
+    }));
 
     void onSave({
       section: 'healing',
@@ -372,9 +385,57 @@ function HealingServiceForm({
       </div>
       <Field label="Description"><Textarea value={description} onChange={(event) => setDescription(event.target.value)} className={areaClass} /></Field>
       <Field label="Benefits (one per line)"><Textarea value={benefits} onChange={(event) => setBenefits(event.target.value)} className={areaClass} /></Field>
-      <Field label="Service options (Name | Duration | Price | Description, one per line) *">
-        <Textarea required value={offerings} onChange={(event) => setOfferings(event.target.value)} className={`${areaClass} min-h-36`} placeholder={'One-Question Reading | 20 min | 799 | A focused reading for one question.'} />
-      </Field>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-ink/65">Service options *</p>
+            <p className="mt-1 text-xs text-ink/50">Set the session type, duration and price customers can book.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOfferings((current) => [
+              ...current,
+              { id: crypto.randomUUID(), name: '', description: '', duration: '', price: '' },
+            ])}
+            className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 px-4 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add option
+          </button>
+        </div>
+        {offerings.map((offering, index) => (
+          <div key={offering.id} className="space-y-4 rounded-2xl border border-rose-100 bg-white/80 p-4">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-ink">Option {index + 1}</p>
+              <button
+                type="button"
+                disabled={offerings.length === 1}
+                onClick={() => setOfferings((current) => current.filter((_, currentIndex) => currentIndex !== index))}
+                aria-label={`Remove option ${index + 1}`}
+                title="Remove option"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-ink/45 transition hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Option name *">
+                <Input required value={offering.name} onChange={(event) => updateOffering(index, { name: event.target.value })} className={fieldClass} placeholder="One-Question Reading" />
+              </Field>
+              <Field label="Duration *">
+                <Input required value={offering.duration} onChange={(event) => updateOffering(index, { duration: event.target.value })} className={fieldClass} placeholder="20 min" />
+              </Field>
+              <Field label="Price (INR) *">
+                <Input required type="number" min="0" step="1" value={offering.price} onChange={(event) => updateOffering(index, { price: event.target.value })} className={fieldClass} />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Description">
+                  <Textarea value={offering.description} onChange={(event) => updateOffering(index, { description: event.target.value })} className={areaClass} />
+                </Field>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
       <ActiveToggle value={isActive} onChange={setIsActive} />
       <EditorActions isSaving={isSaving} />
     </form>

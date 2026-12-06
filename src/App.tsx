@@ -18,6 +18,8 @@ import { FashionStoreProvider } from '@/contexts/FashionStoreContext';
 import Home from '@/pages/Home';
 import AuthPage from '@/pages/Auth';
 import AuthCallback from '@/pages/AuthCallback';
+import ForgotPassword from '@/pages/ForgotPassword';
+import ResetPassword from '@/pages/ResetPassword';
 import Profile from '@/pages/Profile';
 import FashionListing from '@/pages/fashion/FashionListing';
 import FashionProduct from '@/pages/fashion/FashionProduct';
@@ -72,6 +74,8 @@ function AppShell() {
             <Route path="/login" element={<PageTransition><AuthPage /></PageTransition>} />
             <Route path="/signup" element={<PageTransition><AuthPage /></PageTransition>} />
             <Route path="/auth/callback" element={<PageTransition><AuthCallback /></PageTransition>} />
+            <Route path="/forgot-password" element={<PageTransition><ForgotPassword /></PageTransition>} />
+            <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
             <Route path="/profile" element={<PageTransition><RequireAuth><Profile /></RequireAuth></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
             <Route path="/testimonials" element={<PageTransition><Testimonials /></PageTransition>} />

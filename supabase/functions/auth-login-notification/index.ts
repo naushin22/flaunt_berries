@@ -125,6 +125,26 @@ Deno.serve(async (request) => {
     return Response.json({ error: 'Could not prepare the sign-in notification.' }, { status: 500, headers: corsHeaders });
   }
 
+  let welcomeEmailRequired = Boolean(user.email);
+  if (user.email) {
+    const { error: welcomeClaimError } = await adminClient
+      .from('auth_welcome_email_users')
+      .insert({ user_id: user.id });
+    if (welcomeClaimError?.code === '23505') {
+      welcomeEmailRequired = false;
+    } else if (welcomeClaimError) {
+      console.error('Could not prepare the new-account welcome email.', welcomeClaimError);
+      const { error: deleteError } = await adminClient
+        .from('auth_login_notification_sessions')
+        .delete()
+        .eq('session_id', sessionId);
+      if (deleteError) {
+        console.error('Could not release the sign-in notification session for retry.', deleteError);
+      }
+      return Response.json({ error: 'Could not prepare the welcome email.' }, { status: 500, headers: corsHeaders });
+    }
+  }
+
   const metadata = user.user_metadata ?? {};
   const fullName = String(
     metadata.full_name
@@ -146,12 +166,12 @@ Deno.serve(async (request) => {
     apiKey: resendApiKey,
     from: senderAddress,
     to: notificationAddress,
-    subject: 'New Flaunt Berries account sign-in',
-    html: `<h2>New account sign-in</h2>${details}<p>This notification does not contain the user's password or access token.</p>`,
+    subject: 'Flaunt Berries account sign-in',
+    html: `<h2>Account sign-in</h2>${details}<p>This notification does not contain the user's password or access token.</p>`,
     idempotencyKey: `${sessionId}-admin`,
     label: 'admin notification',
   });
-  const welcomeEmailSent = user.email
+  const welcomeEmailSent = welcomeEmailRequired && user.email
     ? await sendEmail({
         apiKey: resendApiKey,
         from: senderAddress,
@@ -164,10 +184,10 @@ Deno.serve(async (request) => {
           '<p>Your account is ready whenever you are. We look forward to being part of your journey.</p>',
           '<p>With warmth,<br>The Flaunt Berries Team</p>',
         ].join(''),
-        idempotencyKey: `${sessionId}-welcome`,
+        idempotencyKey: `${user.id}-welcome`,
         label: 'welcome',
       })
-    : true;
+    : !welcomeEmailRequired;
 
   if (!adminEmailSent || !welcomeEmailSent) {
     const { error: deleteError } = await adminClient
@@ -177,6 +197,17 @@ Deno.serve(async (request) => {
     if (deleteError) {
       console.error('Could not release the sign-in notification session for retry.', deleteError);
     }
+  }
+  if (!welcomeEmailSent) {
+    const { error: deleteError } = await adminClient
+      .from('auth_welcome_email_users')
+      .delete()
+      .eq('user_id', user.id);
+    if (deleteError) {
+      console.error('Could not release the welcome email for retry.', deleteError);
+    }
+  }
+  if (!adminEmailSent || !welcomeEmailSent) {
     return Response.json({ error: 'The sign-in notification email could not be sent.' }, { status: 502, headers: corsHeaders });
   }
 

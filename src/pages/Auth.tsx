@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Chrome, LoaderCircle, Sparkles, X } from 'lucide-react';
+import PasswordField from '@/components/PasswordField';
 import { useAuth } from '@/contexts/AuthContext';
 import { requireSupabase } from '@/lib/supabase';
 import { getAuthReturnPath } from '@/lib/authReturnPath';
@@ -169,11 +170,22 @@ export default function AuthPage() {
             Email address
             <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={fieldClassName} />
           </label>
-          <label className="block space-y-2 text-sm font-medium text-ink">
-            Password
-            <input required type="password" autoComplete={isSignup ? 'new-password' : 'current-password'} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} className={fieldClassName} />
-            {isSignup && <span className="block text-xs font-normal text-ink/50">Use at least 8 characters.</span>}
-          </label>
+          <PasswordField
+            label="Password"
+            autoComplete={isSignup ? 'new-password' : 'current-password'}
+            minLength={8}
+            value={password}
+            onChange={setPassword}
+            className={fieldClassName}
+            helperText={isSignup ? 'Use at least 8 characters.' : undefined}
+          />
+          {!isSignup && (
+            <p className="-mt-2 text-right text-sm">
+              <Link to="/forgot-password" className="font-medium text-rose-600 hover:underline">
+                Forgot password?
+              </Link>
+            </p>
+          )}
           <button disabled={!isConfigured || isSubmitting || isGoogleSubmitting} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-rose-600 px-6 text-sm font-medium text-white shadow-md shadow-rose-900/10 transition-all hover:from-rose-600 hover:to-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
             {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
             {isSignup ? 'Create account' : 'Sign in'}

@@ -57,7 +57,7 @@ const sectionTitles: Record<AdminSection, { title: string; subtitle: string; add
   },
   healing: {
     title: 'Aatmic Healing services',
-    subtitle: 'Manage sessions, sample options, prices and service visibility.',
+    subtitle: 'Manage healing services, bookable options, durations, prices and storefront visibility.',
     add: 'Add service',
   },
 };
@@ -375,7 +375,7 @@ function AdminDashboardContent() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead className="bg-cream-100/70 text-[0.65rem] uppercase tracking-[0.15em] text-ink/45">
-                    <tr><th className="px-5 py-4 font-medium">Service</th><th className="px-5 py-4 font-medium">Base session</th><th className="px-5 py-4 font-medium">Options</th><th className="px-5 py-4 font-medium">Starting price</th><th className="px-5 py-4 font-medium">Status</th><th className="px-5 py-4 text-right font-medium">Actions</th></tr>
+                    <tr><th className="px-5 py-4 font-medium">Service</th><th className="px-5 py-4 font-medium">Base session</th><th className="px-5 py-4 font-medium">Service options</th><th className="px-5 py-4 font-medium">Starting price</th><th className="px-5 py-4 font-medium">Status</th><th className="px-5 py-4 text-right font-medium">Actions</th></tr>
                   </thead>
                   <tbody className="divide-y divide-rose-50">
                     {filteredHealingServices.map((entry) => (
