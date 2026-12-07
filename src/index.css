@@ -179,13 +179,6 @@
   background: #B5755F;
 }
 
-/* Hide default cursor on desktop for custom cursor */
-@media (min-width: 1024px) and (pointer: fine) {
-  * {
-    cursor: none !important;
-  }
-}
-
 /* Swiper overrides */
 .swiper-pagination-bullet {
   background: #C98B79 !important;

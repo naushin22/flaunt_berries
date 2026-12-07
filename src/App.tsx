@@ -5,7 +5,6 @@ import { AnimatePresence } from 'framer-motion';
 // import { useLenis } from '@/hooks/use-lenis';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import Cursor from '@/components/Cursor';
 import Loader from '@/components/Loader';
 import PageTransition from '@/components/PageTransition';
 import { AuthProvider } from '@/components/AuthProvider';
@@ -53,7 +52,6 @@ function AppShell() {
 
   return (
     <>
-      <Cursor />
       {!isAdminRoute && <Navbar />}
       <main className={isAdminRoute ? '' : `app-shell ${brandTheme}`}>
         <AnimatePresence mode="wait">
